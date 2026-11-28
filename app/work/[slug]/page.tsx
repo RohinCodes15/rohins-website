@@ -170,9 +170,10 @@ function caseStudySections(project: Project): Section[] {
   ) });
   if (project.outcomes.length) sections.push({ id: "outcomes", label: "Verified outcomes", content: (
     <Container>
-      <dl className="grid-figure grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+      {/* Centred rows of up to three, so two or four outcomes stay balanced rather than filling the left columns. */}
+      <dl className="grid-figure flex flex-wrap justify-center gap-x-12 gap-y-10 text-center">
         {project.outcomes.map(({ label, value, source }) => (
-          <div key={label} className="flex min-w-0 flex-col">
+          <div key={label} className="flex min-w-0 basis-full flex-col items-center sm:basis-[calc(50%-1.5rem)] xl:basis-[calc((100%-6rem)/3)]">
             <dt className="order-2 mt-2 font-mono text-meta text-text-2">{label}</dt>
             <dd className="order-1 text-metric">{value}</dd>
             <dd className="order-3 mt-2 text-small text-text-2">Source: {source}</dd>

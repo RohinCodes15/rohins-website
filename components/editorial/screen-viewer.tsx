@@ -116,8 +116,9 @@ export function ScreenViewer({ screens, label, accent }: { screens: readonly Scr
           {order.map((rank, i) => <span key={i} style={{ "--d": `${Math.round((rank / order.length) * spread)}ms` } as CSSProperties} />)}
         </div>
       </div>
-      <div className="screen-info mt-3 flex items-start gap-4">
-        <p className="min-w-0 flex-1 text-small text-text-2">{screens[index].alt}</p>
+      {/* Wraps on phones, where the controls would leave the caption a few words wide. */}
+      <div className="screen-info mt-3 flex flex-wrap items-start gap-x-4 gap-y-3">
+        <p className="min-w-[min(100%,16rem)] flex-1 text-small text-text-2">{screens[index].alt}</p>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={() => go(-1)} aria-label="Previous screen" className="screen-control">‹</button>
           <p aria-live="polite" className="min-w-[4.5rem] text-center font-mono text-meta tabular-nums">
