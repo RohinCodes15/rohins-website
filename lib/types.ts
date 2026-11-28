@@ -98,8 +98,8 @@ export interface Certification {
   readonly issuer: string;
   readonly issued: IsoMonth;
   readonly expires?: IsoMonth;
-  /** The issuer's verification page, not a badge image. */
-  readonly verifyUrl: string;
+  /** The issuer's verification page, not a badge image. Omitted when no public verification link exists. */
+  readonly verifyUrl?: string;
 }
 
 export interface StackEntry {

@@ -95,7 +95,13 @@ test("the stack logos name themselves on keyboard focus and link to projects", a
 
 test("navigation labels roll on keyboard focus without changing their names or size", async ({ page }, testInfo) => {
   await page.goto("/");
-  const link = page.getByRole("navigation", { name: "Portfolio sections" }).getByRole("link", { name: "Selected work", exact: true });
+  // Desktop: the sidebar. Below lg: the same label inside the opened menu.
+  if (testInfo.project.name !== "desktop") await page.getByRole("button", { name: "Menu" }).click();
+  const scope = testInfo.project.name === "desktop" ? page.getByRole("navigation", { name: "Portfolio sections" }) : page.getByRole("dialog", { name: "Site menu" });
+  const link = scope.getByRole("link", { name: "Selected work", exact: true });
+  await expect(link).toBeVisible();
+  // Measure once the menu's entrance has finished moving the links.
+  if (testInfo.project.name !== "desktop") await page.waitForFunction(() => (document.querySelector(".menu-root")?.getAnimations({ subtree: true }) ?? []).every((animation) => animation.playState !== "running"));
   const before = await link.boundingBox();
   await link.focus();
   const letter = link.locator(".text-roll-letter").first();
@@ -117,9 +123,10 @@ test("selected work pins numbered panels of real screens, links each case study,
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(items.first()).toHaveCSS("position", "static");
   await expect(work.locator(".work-shot-0").first()).toHaveCSS("animation-name", "none");
-  // Four projects show three screens each; Rotation Index shows its dashboard and estimates table.
+  // Every featured project shows three screens; Rotation Index's third is its model diagnostics.
   const screens = work.getByRole("img");
-  await expect(screens).toHaveCount(14);
+  await expect(screens).toHaveCount(15);
+  await expect(work.getByRole("img", { name: /model diagnostics/ })).toBeAttached();
   await expect(work.getByRole("img", { name: /Model Available/ })).toBeVisible();
 });
 
@@ -143,3 +150,40 @@ test("the hero name reads as one heading, Explore my work opens the projects, an
   await expect(lines.locator("canvas")).toHaveCount(0);
   expect(lineRequests).toEqual([]);
 });
+
+test("certifications swap front to back with labelled controls and a counter", async ({ page }) => {
+  await page.goto("/");
+  const region = page.getByRole("region", { name: "Certifications" });
+  await expect(region.getByRole("listitem")).toHaveCount(10);
+  await region.locator(".cert-swap").hover();
+  const counter = region.locator(".cert-controls p").first();
+  await expect(counter).toHaveText("01 / 10");
+  await region.getByRole("button", { name: "Next certification" }).click();
+  await expect(counter).toHaveText("02 / 10");
+  await expect(region.locator(".cert-card[data-front] .cert-name")).toHaveText("AI Fundamentals: Language and Vision in AI");
+  await region.getByRole("button", { name: "Previous certification" }).click();
+  await region.getByRole("button", { name: "Previous certification" }).click();
+  await expect(counter).toHaveText("10 / 10");
+  await expect(region.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+});
+
+test("the mobile menu opens as a dialog, traps focus, closes on Escape, and jumps to a chosen section", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "Menu" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const dialog = page.getByRole("dialog", { name: "Site menu" });
+  await expect(dialog.getByRole("link", { name: "Tech Stack", exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest(".menu-panel")))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await dialog.getByRole("link", { name: "Tech Stack", exact: true }).click();
+  await expect(page).toHaveURL(/#stack$/);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => page.locator("#stack").evaluate((heading) => Math.round(heading.getBoundingClientRect().top))).toBeLessThan(80);
+});
+

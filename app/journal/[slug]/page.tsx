@@ -31,7 +31,7 @@ export default async function JournalArticle({ params }: PageProps<"/journal/[sl
 
   return (
     <main id="main" tabIndex={-1} className="pb-section-sm lg:pb-section">
-      <Container className="gap-y-5 pt-8 lg:gap-y-6 lg:pt-24">
+      <Container className="gap-y-5 pt-20 lg:gap-y-6 lg:pt-24">
         <h1 id="overview" className="grid-figure scroll-mt-8 hero-datum pb-5 text-h1 lg:row-start-1 lg:pb-6">{entry.title}</h1>
         <SectionNavigation label="Article sections" sections={[{ id: "overview", label: "Overview" }, ...headings]}>
           <Link href="/journal" className="mb-4 inline-flex min-h-6 items-center font-mono text-meta">All journal entries</Link>

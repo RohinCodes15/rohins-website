@@ -26,7 +26,7 @@ export function ArticleBody({ blocks }: { blocks: readonly JournalBlock[] }) {
             const { src, width, height, alt, caption } = block.figure;
             return (
               <figure key={index} className="grid-figure my-4 min-w-0">
-                <Image src={src} width={width} height={height} alt={alt} sizes="(min-width: 64rem) 75vw, 100vw" className="h-auto w-full rounded-sm border border-rule-strong" />
+                <Image src={src} width={width} height={height} alt={alt} sizes="(min-width: 64rem) min(68vw, 62rem), 100vw" quality={90} className="h-auto w-full rounded-sm border border-rule-strong" />
                 <figcaption className="mt-3 max-w-prose text-small text-text-2"><span className="font-mono text-meta">Fig. {figureNumber.get(block)}</span> — {caption}</figcaption>
               </figure>
             );

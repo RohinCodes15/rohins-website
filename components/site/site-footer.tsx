@@ -1,4 +1,3 @@
-import Magnet from "@/components/reactbits/magnet";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { site } from "@/content/site";
@@ -8,19 +7,18 @@ const PAGES = [
   { label: "Research lab", href: "/lab" },
 ] as const;
 
-/** Site-wide footer: the email address as the one large link, then pages and profiles on a single quiet row. */
+/**
+ * Site-wide footer: one quiet row of pages and profiles. The homepage's Contact section directly above holds the large
+ * email and copy button, so the footer lists email as a plain link instead of repeating it at display size.
+ */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-rule pt-10 pb-12 lg:pt-14 lg:pb-16">
-      <Container className="gap-y-6">
-        {site.email && (
-          <p className="grid-main text-lead sm:text-h2">
-            <Magnet><Link href={`mailto:${site.email}`} roll>{site.email}</Link></Magnet>
-          </p>
-        )}
+    <footer className="border-t border-rule py-10 lg:py-12">
+      <Container className="gap-y-4">
         <nav aria-label="Footer" className="grid-main">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {PAGES.map(({ label, href }) => <li key={href}><Link href={href} roll>{label}</Link></li>)}
+            {site.email && <li><Link href={`mailto:${site.email}`} roll>Email</Link></li>}
             {site.links.map(({ label, href }) => <li key={href}><Link href={href} external roll>{label}</Link></li>)}
             <li><Link href="#main" roll>Back to top</Link></li>
           </ul>

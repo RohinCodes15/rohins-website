@@ -1,6 +1,6 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { PerspectiveCrawl } from "@/components/editorial/perspective-crawl";
-import { CENTERED_COLUMN, SectionHeading } from "@/components/editorial/section-heading";
+import { SectionHeading } from "@/components/editorial/section-heading";
 import { HeroLines } from "@/components/editorial/hero-lines";
 import Magnet from "@/components/reactbits/magnet";
 import { SelectedWork } from "@/components/editorial/project-card";
@@ -49,7 +49,7 @@ export default function Home() {
     };
   });
   // Work leads: it is the verified substance.
-  const sections: { id: string; label: string; content: ReactNode; centered?: boolean }[] = [];
+  const sections: { id: string; label: string; content: ReactNode }[] = [];
   if (featured.length) sections.push({
     // Each project fans its own work screens; one without screens shows its status note.
     id: "work", label: "Selected work", content: <SelectedWork items={featured.map((project) => ({
@@ -58,9 +58,9 @@ export default function Home() {
   });
 
   if (technologies.length) sections.push({
-    id: "stack", label: "Tech Stack", centered: true, content: (
+    id: "stack", label: "Tech Stack", content: (
       <Container>
-        <div className={`col-span-full min-w-0 ${CENTERED_COLUMN}`}>
+        <div className="grid-figure min-w-0">
           <p className="max-w-prose text-lead text-text-2">The technologies behind my ideas.</p>
           <div className="mt-8"><LogoAssembly logos={logos} /></div>
           <StackExplorer technologies={technologies} />
@@ -69,7 +69,6 @@ export default function Home() {
     ),
   });
   if (leadership.length) sections.push({ id: "leadership", label: "Leadership", content: <Leadership entries={leadership} /> });
-  if (certifications.length) sections.push({ id: "certifications", label: "Certifications", content: <Certifications entries={certifications} /> });
   if (site.interests.length || research.length) sections.push({
     id: "research", label: "Research and interests", content: <Container>
       <dl className="grid-main divide-y divide-rule">
@@ -100,6 +99,8 @@ export default function Home() {
       </Container>
     ) },
   );
+  // After the activity record and before contact: credentials close the evidence.
+  if (certifications.length) sections.push({ id: "certifications", label: "Certifications", content: <Certifications entries={certifications} /> });
   if (journal.length) sections.push({ id: "journal", label: "Journal", content: <JournalList entries={journal.slice(0, 3)} more={journal.length > 3} /> });
   if (site.email || site.links.length || site.resume) sections.push({
     id: "contact", label: "Contact", content: <Contact email={site.email} links={site.links} resume={site.resume} />,
@@ -110,7 +111,7 @@ export default function Home() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
       <main id="main" tabIndex={-1} className="pb-section-sm lg:pb-section">
         <section aria-labelledby="intro" className="hero-entrance relative lg:min-h-[min(100svh,48rem)]">
-          <Container className="relative z-1 gap-y-5 pt-8 lg:gap-y-6 lg:pt-24">
+          <Container className="relative z-1 gap-y-5 pt-20 lg:gap-y-6 lg:pt-24">
             {/* One word per line, set larger than the display token: the name is the hero's typographic mass. Each character
                 is its own span for the entrance (globals.css, Hero entrance), so the label gives screen readers the name
                 whole; the space keeps the text "First Last". */}
@@ -140,9 +141,9 @@ export default function Home() {
         </section>
         {/* Repeats site.roleLine, so assistive tech skips it. */}
         <div aria-hidden="true"><PerspectiveCrawl lines={IDENTITIES} /></div>
-        {sections.map(({ id, label, content, centered }, index) => (
+        {sections.map(({ id, label, content }, index) => (
           <section key={id} aria-labelledby={id}>
-            <SectionHeading id={id} index={String(index + 1).padStart(2, "0")} centered={centered}>{label}</SectionHeading>
+            <SectionHeading id={id} index={String(index + 1).padStart(2, "0")}>{label}</SectionHeading>
             {content}
           </section>
         ))}

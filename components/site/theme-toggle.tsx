@@ -35,8 +35,20 @@ const getSnapshot = (): Theme => parseTheme(document.documentElement.dataset.the
 // Unknown on the server: render no radio as checked so hydration matches.
 const getServerSnapshot = (): null => null;
 
-/** Shared by the toggle and the command palette, so both stay in step. */
-export function setTheme(theme: Theme): void {
+const REVEAL_DURATION_MS = 700;
+const REVEAL_EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
+
+/** Point the reveal grows from, in viewport pixels. */
+export interface RevealOrigin {
+  readonly x: number;
+  readonly y: number;
+}
+
+function resolvesDark(theme: Theme): boolean {
+  return theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
   try {
     if (theme === "system") localStorage.removeItem(THEME_STORAGE_KEY);
@@ -45,6 +57,47 @@ export function setTheme(theme: Theme): void {
     // Storage blocked: the choice still applies to this page view, it just won't persist.
   }
   for (const listener of listeners) listener();
+}
+
+/**
+ * Shared by the toggle and the command palette, so both stay in step. When the visible colours change, the new
+ * theme spreads as a circle from `origin` (default: viewport centre). Reduced motion, or a browser without view
+ * transitions, switches instantly.
+ */
+export function setTheme(theme: Theme, origin?: RevealOrigin): void {
+  const root = document.documentElement;
+  const colorsChange = resolvesDark(parseTheme(root.dataset.theme)) !== resolvesDark(theme);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!colorsChange || reducedMotion || typeof document.startViewTransition !== "function") {
+    applyTheme(theme);
+    return;
+  }
+
+  const x = origin?.x ?? window.innerWidth / 2;
+  const y = origin?.y ?? window.innerHeight / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+  // Read by app/globals.css: the whole page is captured as one image, so nothing escapes the circle.
+  root.dataset.themeSwitch = "";
+  const transition = document.startViewTransition(() => applyTheme(theme));
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: REVEAL_DURATION_MS, easing: REVEAL_EASING, pseudoElement: "::view-transition-new(root)" },
+      );
+    })
+    .catch(() => {
+      // Transition skipped (for example, the tab was hidden): the theme is already applied, only the reveal is lost.
+    });
+  transition.finished.finally(() => {
+    delete root.dataset.themeSwitch;
+  });
+}
+
+function labelCentre(input: HTMLInputElement): RevealOrigin | undefined {
+  const rect = input.closest("label")?.getBoundingClientRect();
+  return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : undefined;
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
@@ -69,7 +122,7 @@ export function ThemeToggle({ className }: { className?: string }) {
               name="theme"
               value={theme}
               checked={current === theme}
-              onChange={() => setTheme(theme)}
+              onChange={(event) => setTheme(theme, labelCentre(event.currentTarget))}
               className="sr-only"
             />
             {LABELS[theme]}

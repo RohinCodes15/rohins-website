@@ -66,7 +66,7 @@ test("case-study figures point at real files in public/", () => {
 
 
 test("leadership and certification links are https", () => {
-  for (const { verifyUrl } of certifications) assert.match(verifyUrl, /^https:\/\//);
+  for (const { verifyUrl } of certifications) if (verifyUrl) assert.match(verifyUrl, /^https:\/\//);
   for (const { link } of leadership) if (link) assert.match(link.href, /^https:\/\//);
 });
 
@@ -130,3 +130,17 @@ test("the stack inventory keeps every owner-confirmed technology", async () => {
   assert.equal(confirmed.length, 34);
   assert.deepEqual(confirmed.filter((label) => !labels.has(label)), []);
 });
+
+test("certifications keep the owner-confirmed titles exactly, issued August 2026, with no invented links", () => {
+  const confirmed: Record<string, string[]> = {
+    IBM: ["AI Fundamentals: Foundations for Understanding AI", "AI Fundamentals: Language and Vision in AI"],
+    Cisco: ["Introduction to Cybersecurity", "Python Essentials 1"],
+    Anthropic: ["Introduction to Model Context Protocol", "Claude Platform 101", "Building with the Claude API", "AI Fluency for Builders", "Claude Code 101", "Claude 101"],
+  };
+  assert.deepEqual(certifications.map(({ issuer, name }) => `${issuer}: ${name}`), Object.entries(confirmed).flatMap(([issuer, names]) => names.map((name) => `${issuer}: ${name}`)));
+  for (const { issued, verifyUrl } of certifications) {
+    assert.equal(issued, "2026-08");
+    assert.equal(verifyUrl, undefined);
+  }
+});
+

@@ -96,12 +96,19 @@ test("an unknown stored value falls back to system", async ({ page }) => {
   await expect(radio(page, "System")).toBeChecked();
 });
 
-test("the toggle works from the keyboard with a visible focus ring", async ({ page }) => {
+test("the toggle works from the keyboard with a visible focus ring", async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  for (const name of ["Skip to content", "Overview", "Selected work", "Tech Stack", "Research and interests", "Activity", "Contact"]) {
+  // Desktop tabs through the sidebar's section links; below lg they sit behind the Menu button.
+  const desktop = testInfo.project.name === "desktop";
+  const links = desktop ? ["Skip to content", "Overview", "Selected work", "Tech Stack", "Research and interests", "Activity", "Certifications", "Contact"] : ["Skip to content"];
+  for (const name of links) {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name, exact: true })).toBeFocused();
+  }
+  if (!desktop) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
   }
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: /^Search/ })).toBeFocused();

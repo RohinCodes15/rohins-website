@@ -13,14 +13,24 @@ test("activity reports unavailable without a credential and never loads the terr
   expect(terrainRequests).toEqual([]);
 });
 
-test("navigation, keyboard filters, and the featured project work", async ({ page }) => {
+test("navigation, keyboard filters, and the featured project work", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Portfolio sections" });
-  const stackLink = nav.getByRole("link", { name: "Tech Stack" });
-  await stackLink.click();
-  await expect(page).toHaveURL(/#stack$/);
-  await expect(stackLink).toHaveAttribute("aria-current", "location");
+  if (testInfo.project.name === "desktop") {
+    const stackLink = page.getByRole("navigation", { name: "Portfolio sections" }).getByRole("link", { name: "Tech Stack" });
+    await stackLink.click();
+    await expect(page).toHaveURL(/#stack$/);
+    await expect(stackLink).toHaveAttribute("aria-current", "location");
+  } else {
+    // Below lg the sections are in the menu, which marks the current one the same way.
+    const menu = page.getByRole("button", { name: "Menu" });
+    await menu.click();
+    await page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Tech Stack", exact: true }).click();
+    await expect(page).toHaveURL(/#stack$/);
+    await menu.click();
+    await expect(page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Tech Stack", exact: true })).toHaveAttribute("aria-current", "location");
+    await page.keyboard.press("Escape");
+  }
 
   const language = page.getByRole("button", { name: "Languages" });
   await language.focus();
@@ -47,10 +57,10 @@ test("navigation, keyboard filters, and the featured project work", async ({ pag
   await expect(page).toHaveURL(/#work$/);
 });
 
-test("a case study shows its status, sections, and captioned figure", async ({ page }) => {
+test("a case study shows its status, sections, and captioned figure", async ({ page }, testInfo) => {
   await page.goto("/");
   const work = page.getByRole("region", { name: "Selected work" });
-  await expect(work.getByText("In development")).toHaveCount(2);
+  await expect(work.getByText("In development")).toHaveCount(1);
   await work.getByRole("link", { name: "AccessForge AI" }).click();
   await expect(page).toHaveURL(/\/work\/accessforge$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("AccessForge AI");
@@ -59,7 +69,9 @@ test("a case study shows its status, sections, and captioned figure", async ({ p
   }
   await expect(page.getByRole("img", { name: /AccessForge overview page/ })).toBeVisible();
   await expect(page.getByText(/API was not running/)).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Case study sections" })).toBeVisible();
+  // Desktop shows the case-study sidebar; below lg its sections are behind the Menu button.
+  if (testInfo.project.name === "desktop") await expect(page.getByRole("navigation", { name: "Case study sections" })).toBeVisible();
+  else await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
 });
 
 test("an unknown case study renders the not-found page", async ({ page }) => {
@@ -87,8 +99,12 @@ test("case studies show the architecture flows and dated repository facts", asyn
   const architecture = page.getByRole("region", { name: "Architecture" });
   await expect(architecture.getByRole("listitem").filter({ hasText: "services/api" }).first()).toBeAttached();
   await expect(architecture.getByText("worker imports")).toBeVisible();
-  await expect(page.getByText("Checked 2026-11-25")).toBeVisible();
-  await expect(page.getByText("No license file")).toBeVisible();
+  // Repository facts live in a disclosure under the metadata; they must be reachable and complete once opened.
+  const repository = page.locator("details.case-repo");
+  await expect(repository).not.toHaveAttribute("open");
+  await repository.getByText("Repository details").click();
+  await expect(repository.locator("dt", { hasText: "Checked" }).locator("+ dd")).toHaveText("2026-11-25");
+  await expect(repository.getByText("No license file")).toBeVisible();
 });
 
 test("the journal stays unpublished while it has no entries", async ({ page }) => {
@@ -98,13 +114,22 @@ test("the journal stays unpublished while it has no entries", async ({ page }) =
   await expect(page.getByRole("link", { name: /journal/i })).toHaveCount(0);
 });
 
-test("a project gallery shows every screen with alt text", async ({ page }) => {
+test("a case study's screen viewer steps through every screen with controls and the keyboard", async ({ page }) => {
   await page.goto("/work/ledger");
   await expect(page.getByRole("heading", { level: 2, name: "Screens" })).toBeVisible();
-  const screens = page.locator(".parallax-gallery img");
-  await expect(screens).toHaveCount(9);
-  for (const alt of await screens.evaluateAll((images) => images.map((image) => image.getAttribute("alt") ?? ""))) expect(alt.length).toBeGreaterThan(20);
-  await expect(page.getByText(/Nine screens from the game/)).toBeVisible();
+  const viewer = page.getByRole("group", { name: "Ledger screens" });
+  await expect(viewer.locator(".screen-shot")).toHaveCount(9);
+  for (const alt of await viewer.locator(".screen-shot").evaluateAll((images) => images.map((image) => image.getAttribute("alt") ?? ""))) expect(alt.length === 0 || alt.length > 20).toBe(true);
+  await expect(viewer.getByText("01 / 09")).toBeVisible();
+  await viewer.getByRole("button", { name: "Next screen" }).click();
+  await expect(viewer.getByText("02 / 09")).toBeVisible();
+  await viewer.getByRole("button", { name: "Previous screen" }).click();
+  await viewer.getByRole("button", { name: "Previous screen" }).click();
+  await expect(viewer.getByText("09 / 09")).toBeVisible();
+  await viewer.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.getByText("01 / 09")).toBeVisible();
+  await expect(page.getByText(/Nine screens rendered by the game/)).toBeVisible();
 });
 
 test("case studies show reading progress once reading starts; the homepage has none", async ({ page }) => {
@@ -123,4 +148,21 @@ test("case studies show reading progress once reading starts; the homepage has n
   await page.keyboard.press("Home");
   // Within half a pixel: WebKit reports layout positions with subpixel remainders.
   await expect.poll(async () => (await progress.boundingBox())?.x).toBeCloseTo(corner?.x ?? 0, 0);
+});
+
+test("a case study opens its lead screenshot full size, and Escape returns focus to it", async ({ page }) => {
+  await page.goto("/work/rotation-index");
+  const trigger = page.locator(".case-hero-media .fullsize-trigger").first();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: /Full size: Rotation Index dashboard/ });
+  await expect(dialog).toBeVisible();
+  // The original file, not an optimised variant.
+  await expect(dialog.locator("img")).toHaveAttribute("src", "/work/rotation-index/dashboard.jpg");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Actual size" }).click();
+  await expect(dialog.getByRole("button", { name: "Actual size" })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });

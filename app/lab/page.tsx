@@ -65,7 +65,7 @@ export default function LabPage() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
       <main id="main" tabIndex={-1} className="pb-section-sm lg:pb-section">
         <section aria-labelledby="overview">
-          <Container className="gap-y-5 pt-8 lg:gap-y-6 lg:pt-24">
+          <Container className="gap-y-5 pt-20 lg:gap-y-6 lg:pt-24">
             <h1 id="overview" className="grid-figure scroll-mt-8 hero-datum pb-5 text-h1 lg:row-start-1 lg:pb-6">Research lab</h1>
             <SectionNavigation label="Lab sections" sections={[{ id: "overview", label: "Overview" }, ...sections.map(({ id, label }) => ({ id, label }))]}>
               <Link href="/" className="mb-4 inline-flex min-h-6 items-center font-mono text-meta">Back to home</Link>

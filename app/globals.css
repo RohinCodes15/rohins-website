@@ -256,10 +256,19 @@
 }
 
 @utility section-heading {
-  position: relative;
   padding-block-start: var(--spacing-section-sm);
-  padding-block-end: calc(var(--spacing) * 3 + 1px);
   margin-block-end: calc(var(--spacing) * 8);
+
+  @variant lg {
+    /* 80 px between a section's end and the next heading: the rhythm for every page. */
+    padding-block-start: calc(var(--spacing) * 20);
+  }
+}
+
+/* The heading row carries the datum line, so the line spans exactly the content column the section uses. */
+.section-heading-row {
+  position: relative;
+  padding-block-end: calc(var(--spacing) * 3 + 1px);
 
   &::after {
     content: "";
@@ -269,25 +278,12 @@
     block-size: 1px;
     background: var(--rule);
   }
-
-  @variant lg {
-    padding-block-start: var(--spacing-section);
-
-    &::after {
-      inset-inline-start: var(--grid-margin);
-    }
-  }
 }
 
-/* The display name sits on the first datum line (DESIGN_SYSTEM §5.1): from its column to the viewport's right
-   edge on desktop, edge to edge below lg. Border-image outset is ink overflow, so it never adds scroll width. */
+/* The display name sits on the first datum line (DESIGN_SYSTEM §5.1), which ends at the content's right edge like
+   every section rule (2026-11-28; it used to run on to the viewport edge). */
 @utility hero-datum {
   border-block-end: 1px solid var(--rule);
-  border-image: linear-gradient(var(--rule) 0 0) 0 0 1 0 / 0 0 1px 0 / 0 100vw 0 100vw;
-
-  @variant lg {
-    border-image-outset: 0 100vw 0 0;
-  }
 }
 
 /* Command palette: a short drop-in when it opens (a response to the reader's action). Reduced motion zeroes it. */
@@ -370,7 +366,7 @@
    reduced motion show the final state. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .section-heading::after {
+    .section-heading-row::after {
       transform-origin: left;
       animation: datum-draw linear both;
       animation-timeline: view();
@@ -398,6 +394,18 @@
   ::view-transition-group(*) {
     animation-duration: var(--duration-spring);
     animation-timing-function: var(--ease-spring);
+  }
+
+  /* Theme switch (components/site/theme-toggle.tsx): the new theme grows as a circle over the old one. Named
+     elements join the root snapshot so they are revealed with the page instead of cross-fading on their own. */
+  html[data-theme-switch] * {
+    view-transition-name: none !important;
+  }
+
+  html[data-theme-switch]::view-transition-old(root),
+  html[data-theme-switch]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
   }
 }
 
@@ -484,71 +492,6 @@
   from {
     opacity: 0.2;
   }
-}
-
-/* Project screen gallery (components/editorial/parallax-gallery.tsx). The static grid is the default and shows
-   every screen. With scroll timelines and no reduced-motion preference, the frame crops to 4:3 and each column
-   drifts within it as the gallery crosses the viewport; travel stays at or under 36% of a column, so the frame
-   never shows past a column's end (lib/gallery.ts balances column depths). */
-.parallax-gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .parallax-gallery {
-      aspect-ratio: var(--gallery-aspect, 4 / 3);
-      overflow: hidden;
-      view-timeline-name: --gallery;
-    }
-
-    .parallax-column {
-      animation: gallery-drift linear both;
-      animation-timeline: --gallery;
-      animation-range: cover;
-    }
-
-    .parallax-column:nth-child(1) { --drift-from: 0%; --drift-to: -36%; }
-    .parallax-column:nth-child(2) { --drift-from: -36%; --drift-to: 0%; }
-    .parallax-column:nth-child(3) { --drift-from: -10%; --drift-to: -32%; }
-  }
-}
-
-/* A linked screen: a slight lift on hover, and the project name for pointer and keyboard users. */
-.gallery-link {
-  position: relative;
-  display: block;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
-
-  & img {
-    transition: transform var(--duration-ui) ease-out, filter var(--duration-ui) ease-out;
-  }
-}
-
-.gallery-label {
-  position: absolute;
-  inset-inline-start: 0.5rem;
-  inset-block-end: 0.5rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  font-size: var(--text-small);
-  opacity: 0;
-  transition: opacity var(--duration-ui) ease-out;
-}
-
-.gallery-link:is(:hover, :focus-visible) {
-  & img { transform: scale(1.02); filter: brightness(1.05); }
-  & .gallery-label { opacity: 1; }
 }
 
 /* Logo assembly (components/sections/logo-assembly.tsx). Sits in the same column as the stack list below it:
@@ -801,11 +744,6 @@
 
 .reading-progress:is(:hover, :focus-visible) .reading-progress-tip { opacity: 1; }
 
-@keyframes gallery-drift {
-  from { transform: translateY(var(--drift-from)); }
-  to { transform: translateY(var(--drift-to)); }
-}
-
 /* Perspective crawl (components/editorial/perspective-crawl.tsx). Flat text in normal flow is the default.
    With scroll timelines and no reduced-motion preference, the stage sticks for one extra viewport while the
    text rises from a backward tilt and settles flat. */
@@ -818,6 +756,9 @@
     .perspective-crawl {
       block-size: 200svh;
       padding-block: 0;
+      /* The settled text sits mid-screen, so the stage's lower half was an empty band before Selected work. The next
+         section starts a quarter screen earlier and covers only that empty part. */
+      margin-block-end: -25svh;
       view-timeline-name: --crawl;
     }
 
@@ -844,6 +785,381 @@
   to { transform: perspective(800px) rotateX(0) translateY(0); }
 }
 
+/* Staggered menu (components/site/staggered-menu.tsx), after React Bits Staggered Menu. Below lg only. Opening: the
+   crimson layer, then the blue one, then the panel slide in from the right (70 ms apart), and the links rise in turn.
+   Closing reverses the order. The root stays visible until the last layer has left. */
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  cursor: pointer;
+}
+
+/* Below lg the Menu button stays at the top right. The bar itself lets pointers through; only the button takes them. */
+.menu-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  block-size: 3.75rem;
+  padding: 0.5rem var(--grid-margin, 1.25rem) 0;
+  pointer-events: none;
+}
+
+.menu-open {
+  position: relative;
+  z-index: 3;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  pointer-events: auto;
+}
+
+.menu-glyph {
+  position: relative;
+  inline-size: 1.125rem;
+  block-size: 0.625rem;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    block-size: 1.5px;
+    background: currentColor;
+    transition: transform var(--duration-ui) var(--ease-datum);
+  }
+
+  &::before { inset-block-start: 0; }
+  &::after { inset-block-end: 0; }
+
+  &[data-close]::before { transform: translateY(0.28rem) rotate(45deg); }
+  &[data-close]::after { transform: translateY(-0.28rem) rotate(-45deg); }
+}
+
+.menu-toggle:hover .menu-glyph:not([data-close])::before { transform: translateX(0.2rem); }
+
+.menu-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  visibility: hidden;
+  transition: visibility 0s linear 620ms;
+
+  &[data-open] {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+.menu-layer,
+.menu-panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(100%, 34rem);
+  translate: 100% 0;
+  transition: translate 440ms var(--ease-datum);
+}
+
+.menu-layer-crimson {
+  background: light-dark(#dc2626, #ef4444);
+  transition-delay: 140ms;
+}
+
+.menu-layer-blue {
+  background: light-dark(#2563eb, #3b82f6);
+  transition-delay: 70ms;
+}
+
+.menu-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem 1.5rem;
+  border-inline-start: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.menu-root[data-open] {
+  .menu-layer,
+  .menu-panel { translate: 0 0; }
+  .menu-layer-crimson { transition-delay: 0ms; }
+  .menu-layer-blue { transition-delay: 70ms; }
+  .menu-panel { transition-delay: 140ms; }
+}
+
+.menu-close {
+  align-self: flex-end;
+}
+
+.menu-viewport {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  margin-block-start: 0.5rem;
+}
+
+.menu-scroll {
+  block-size: 100%;
+  overflow-y: auto;
+  padding-block: 1.5rem 3.5rem;
+}
+
+.menu-list {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.menu-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  font-size: clamp(2rem, 1rem + 5vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--text-2);
+  transition: color var(--duration-micro) ease-out;
+
+  &:hover,
+  &[aria-current] { color: var(--text); }
+}
+
+/* The section number doubles as the active-section marker, in the probe red the sidebar square uses. */
+.menu-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: 0;
+  color: var(--text-2);
+
+  [aria-current] > & { color: var(--probe); }
+}
+
+.menu-item {
+  opacity: 0;
+  translate: 0 1.25rem;
+  transition: opacity 240ms ease-out, translate 360ms var(--ease-datum);
+}
+
+.menu-root[data-open] .menu-item {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(200ms + var(--i) * 45ms);
+}
+
+.menu-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-root,
+  .menu-layer,
+  .menu-panel,
+  .menu-item {
+    transition: none !important;
+  }
+}
+
+/* Certifications (components/sections/certifications.tsx), after React Bits Card Swap. A plain list of cards is the
+   default (no JavaScript: html without data-theme; reduced motion). Otherwise the cards stack in one grid cell with
+   depth from --pos (0 = front, 4 = waiting out of sight), and changing the front card glides each one to its place. */
+.cert-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.cert-card {
+  --accent: var(--signal);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-block-start: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.cert-issuer {
+  font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.cert-name {
+  margin-block-start: 0.75rem;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cert-meta {
+  margin-block-start: auto;
+  padding-block-start: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  color: var(--text-2);
+}
+
+.cert-controls {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin-block-start: 1.25rem;
+}
+
+.cert-play {
+  min-block-size: 2.75rem;
+  margin-inline-start: 0.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--signal);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme] {
+    .cert-stack {
+      grid-template-areas: "card";
+      perspective: 1200px;
+      padding-block-start: 3.5rem;
+      padding-inline-end: clamp(2rem, 6vw, 5rem);
+    }
+
+    .cert-card {
+      grid-area: card;
+      min-block-size: 16rem;
+      transform: translate3d(calc(var(--pos) * clamp(0.5rem, 1.5vw, 1.25rem)), calc(var(--pos) * -0.875rem), calc(var(--pos) * -3rem));
+      /* 1, 0.9, 0.6, 0.3, then 0 for cards waiting behind (the browser clamps 1.2 to 1). */
+      opacity: calc((4 - var(--pos)) * 0.3);
+      box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.55);
+      transition: transform 520ms var(--ease-datum), opacity 380ms ease-out;
+    }
+
+    .cert-card:not([data-front]) {
+      pointer-events: none;
+    }
+
+    .cert-controls {
+      display: flex;
+    }
+  }
+}
+
+/* Screen viewer (components/editorial/screen-viewer.tsx). The stage keeps the tallest screen's proportions, capped at
+   three quarters of the viewport, and each screen shows whole inside it. A transition covers the stage with accent
+   blocks in a fixed stagger, swaps the screen underneath, and clears them in the same order. */
+.screen-viewer {
+  border-radius: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 6px;
+  }
+}
+
+@media (width >= 64rem) {
+  .screen-viewer[data-portrait] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: end;
+
+    /* A definite width: a percentage inside an auto column resolved to nothing and collapsed the stage. */
+    & .screen-stage {
+      inline-size: min(calc(75svh * var(--ratio)), 28rem);
+    }
+
+    & .screen-info {
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-block-start: 0;
+      max-inline-size: 32rem;
+    }
+  }
+}
+
+.screen-stage {
+  position: relative;
+  inline-size: min(100%, calc(75svh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  /* On the column's left edge with the caption and controls below it; centred, a phone screen floated free of them. */
+}
+
+.screen-shot {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  opacity: 0;
+
+  &.is-current {
+    opacity: 1;
+  }
+}
+
+.screen-pixels {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+
+  & > span {
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--phase-ms) linear var(--d);
+  }
+}
+
+.screen-stage[data-phase="cover"] .screen-pixels > span {
+  opacity: 1;
+}
+
+.screen-control.screen-full {
+  inline-size: auto;
+  margin-inline-start: 0.5rem;
+  padding-inline: 0.75rem;
+  font-size: var(--text-small);
+}
+
+.screen-control {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--duration-micro) ease-out, color var(--duration-micro) ease-out;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
 /* Decrypted labels (components/ui/decrypted-text.tsx). While data-scramble is set, its value is drawn over the real
    glyphs, which keep their place, width and accessible text with a transparent fill. */
 .decrypt {
@@ -859,14 +1175,149 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  white-space: pre;
+  /* Wraps like the label underneath, so a two-line label (Activity metrics on phones) never shows only its first line. */
+  white-space: pre-wrap;
   -webkit-text-fill-color: currentColor;
+}
+
+/* Case study introduction (app/work/[slug]/page.tsx): stack tags in the project's accent, and the repository
+   disclosure. */
+.case-tag {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-meta);
+  color: var(--text-2);
+  background: color-mix(in oklab, var(--accent, var(--text)) 12%, transparent);
+}
+
+.case-repo > summary {
+  inline-size: fit-content;
+  min-block-size: 1.5rem;
+  color: var(--text-2);
+  cursor: pointer;
+
+  &:hover { color: var(--text); }
+  &:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+}
+
+/* Full-size screenshot viewer (components/editorial/full-size.tsx). A native modal dialog over a dimmed page: a bar
+   with the caption and controls, and the original file below, fitted to the screen or at one image pixel per device
+   pixel. The trigger is the image itself, with a quiet hint on hover and keyboard focus. */
+.fullsize-trigger {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  text-align: start;
+
+  &:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 4px;
+  }
+}
+
+.fullsize-hint {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-small);
+  opacity: 0;
+  transition: opacity var(--duration-micro) ease-out;
+}
+
+.fullsize-trigger:is(:hover, :focus-visible) .fullsize-hint { opacity: 1; }
+
+@media (hover: none) {
+  .fullsize-hint { opacity: 1; }
+}
+
+.fullsize-dialog {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+
+  &::backdrop { background: var(--bg); }
+}
+
+.fullsize-frame {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.fullsize-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem var(--grid-margin);
+  border-block-end: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.fullsize-button {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  white-space: nowrap;
+
+  &[aria-pressed="true"] { border-color: var(--signal); }
+  &:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+}
+
+.fullsize-caption {
+  max-inline-size: var(--container-prose);
+  padding: 0 var(--grid-margin) 1rem;
+}
+
+.fullsize-scroll {
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem var(--grid-margin) 1.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  & img {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    cursor: zoom-in;
+  }
+
+  &[data-actual] {
+    place-items: start;
+
+    & img { cursor: zoom-out; }
+  }
 }
 
 /* Selected work (components/editorial/project-card.tsx). Numbered panels: copy in five columns, the project's real
    screens in seven. --accent is sampled from each project's own interface (content/gallery.ts); a project without
-   one stays in ink. The lead screen sits in slight perspective with up to two more screens overlapping it; hover or
-   focus on the panel squares the lead and spreads the others (after React Bits Bounce Cards). Phone screens stand
+   one stays in ink. The lead screen lies flat (a 3D tilt softened its text) with up to two more screens overlapping
+   it; hover or focus on the panel lifts the lead and spreads the others (after React Bits Bounce Cards). Phone screens stand
    in a row. From 1024 × 700 px, with scroll timelines and no reduced-motion preference, panels pin, the panel
    being covered recedes in depth (after Skiper 17), and incoming screens reveal from below (after Skiper 34). All
    of it is scrubbed by scroll, so it reverses when scrolling back; nothing hijacks the scroll. */
@@ -941,7 +1392,6 @@
 /* Screens: no frame or letterbox; each shows at its own aspect ratio. */
 .work-media {
   position: relative;
-  perspective: 1600px;
   padding-block: 1.5rem 2.5rem;
 }
 
@@ -959,8 +1409,7 @@
   z-index: 2;
   inline-size: 86%;
   margin-inline-start: auto;
-  transform-origin: 0 50%;
-  transform: rotateY(-6deg) rotateX(2deg);
+  /* Flat at rest: a 3D tilt resampled every screen's text and left it soft. Depth comes from the overlap instead. */
 }
 
 .work-shot-1,
@@ -1069,7 +1518,7 @@
     }
 
     .work-shot-0 {
-      inline-size: min(86%, calc(56svh * var(--ratio)));
+      inline-size: min(92%, calc(60svh * var(--ratio)));
     }
 
     .work-media-phones .work-shot {
@@ -1089,7 +1538,10 @@
       position: sticky;
       inset-block-start: 0;
       min-block-size: 100svh;
-      padding-block: max(2rem, 7svh) 2svh;
+      /* The panel sits in the middle of its pinned screen, not at the top with an empty band below it. */
+      display: grid;
+      align-content: center;
+      padding-block: max(1.5rem, 5svh);
       background: var(--bg);
       /* The covering panel's edge: a hairline and a shadow cast onto the panel it covers. */
       box-shadow: 0 -1px 0 var(--rule), 0 -3rem 4rem -2rem light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.45));
@@ -1194,6 +1646,11 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Without JavaScript the mobile menu cannot open, so the inline section list shows at every width. */
+html:not([data-theme]) .rail-nav {
+  display: block;
 }
 
 html:not([data-theme]) .stack-filters {

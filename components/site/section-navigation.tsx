@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { TextRoll } from "@/components/ui/text-roll";
+import { StaggeredMenu } from "./staggered-menu";
 import { CommandPaletteTrigger } from "./command-palette-trigger";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -38,6 +39,8 @@ export function SectionNavigation({ sections, label = "Portfolio sections", chil
     let frame = 0;
     const update = () => {
       frame = 0;
+      // While the mobile menu holds the page still (components/site/staggered-menu.tsx), positions are not the reader's.
+      if (document.documentElement.dataset.menuOpen !== undefined) return;
       const line = window.innerHeight * 0.32;
       const root = document.documentElement;
       const atEnd = root.scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= root.scrollHeight - 2;
@@ -58,7 +61,9 @@ export function SectionNavigation({ sections, label = "Portfolio sections", chil
   return (
     <header className="grid-rail min-w-0 self-start pb-4 lg:col-start-1 lg:row-start-1 lg:row-span-3">
       {children}
-      <nav aria-label={label}>
+      {/* Below lg the sections open in a full-screen menu; the inline list is the desktop sidebar. */}
+      <StaggeredMenu sections={sections} current={current} onSelect={setCurrent} />
+      <nav aria-label={label} className="rail-nav hidden lg:block">
         <ul ref={list} className="relative flex flex-wrap gap-x-4 gap-y-1 font-mono text-meta lg:flex-col">
           {probe && <li aria-hidden="true" className="pointer-events-none absolute top-0 left-0 size-1.5 bg-probe" style={{
             transform: `translate(${probe.x}px, ${probe.y}px)`,

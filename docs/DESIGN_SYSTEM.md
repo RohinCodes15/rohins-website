@@ -140,7 +140,7 @@ The ratio is about 1.25 for text, with one large display step. All sizes are in 
 | `lead` | `clamp(1.125rem, 1rem + 0.5vw, 1.25rem)` | 1.5 | −0.005em | 420 | Switzer | Intro statement |
 | `body` | `1rem` | 1.6 | 0 | 400 | Switzer | Paragraphs |
 | `small` | `0.875rem` | 1.5 | 0 | 400 | Switzer | Captions |
-| `index` | `0.75rem` | 1 | 0.02em | 400 | Commit Mono | Hanging numerals `01`–`09` |
+| `index` | `0.75rem` | 1 | 0.02em | 400 | Commit Mono | Section numerals `01`–`09`, inline before the heading |
 | `meta` | `0.8125rem` | 1.4 | 0 | 400 | Commit Mono | Metadata rows, units, readout |
 | `metric` | `clamp(2rem, 1.25rem + 2.5vw, 3rem)` | 1 | −0.03em | 500 | Switzer | Outcome numerals |
 
@@ -148,7 +148,7 @@ Tune the variable weights (540, 560, 420) on the real font. Change them only by 
 
 ### 3.3 Typographic rules (the distinctive part)
 
-1. **Hanging index numerals.** Every section heading has a mono index (`01`, `02`, …) in the left rail, right-aligned against the main column at `meta` size from 1024 px (2026-11-26: left-aligned, the numeral sat about 330 px from its heading and read as stray), baseline-aligned with the heading text. The numeral is decoration (`aria-hidden`), and the heading text stands alone for assistive technology.
+1. **Index numerals.** Every section heading has a mono index (`01`, `02`, …) inline before the heading text on the main column, baseline-aligned, at `meta` size from 1024 px. (2026-11-28: the numeral used to hang in the left rail, right-aligned against the main column; it now shares the heading's left edge so number, heading, rule and content start on one line.) The numeral is decoration (`aria-hidden`), and the heading text stands alone for assistive technology.
 2. **Metric numerals.** Outcomes render as a large Switzer numeral plus a mono unit and source, for example `42` `ms p95` · `source: load test`. The number and unit sit on a shared baseline, and the source sits below in `meta`.
 3. **Mono only for machine-like content:** dates (`2026-03`), counts, units, file and command names, index numerals. Never for prose or headings.
 4. **Sentence case everywhere.** No all-caps labels and no letter-spaced uppercase.
@@ -167,7 +167,7 @@ Tune the variable weights (540, 560, 420) on the real font. Change them only by 
 | 640–1023 px | 8 | 20 px | 32 px | fluid |
 | ≥ 1024 px | 12 | 24 px | `clamp(32px, 5vw, 64px)` | max 1320 px, **left-anchored** |
 
-At ≥ 1024 px the container is left-anchored inside the viewport, not centred. Extra width on large screens goes to the right, where the datum lines run out to the viewport edge. This is the main asymmetric move.
+At ≥ 1024 px the container is left-anchored inside the viewport, not centred. Extra width on large screens goes to the right. This is the main asymmetric move. Datum lines end at the content's right edge (2026-11-28; they used to run out to the viewport edge).
 
 ### 4.2 Zones (≥ 1024 px)
 

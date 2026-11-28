@@ -300,6 +300,163 @@ Checked and left unchanged:
   - `featuredStack` still lists its own 9 logo paths, which duplicate the new `logo` fields.
 - Without JavaScript, the project links that the old rows showed are not on the stack grid. Every project is still linked from Selected work.
 
+## Case-study template, alignment system and full-size viewer (2026-11-28)
+
+Full record: [VISUAL_QUALITY_AUDIT.md](VISUAL_QUALITY_AUDIT.md), second pass. Decision D29 in ARCHITECTURE.
+
+- Case studies (`app/work/[slug]/page.tsx`):
+  - The page opens with the title at display size, the summary, and one wrapping metadata row (status, role, year, links).
+  - The stack follows as tags in the project's accent, then repository facts in a "Repository details" disclosure.
+  - Next comes the lead screenshot, at most half its pixel width so a 1× capture is never upscaled; phone screens show three in a row. The status note follows it.
+  - The right-hand metadata column is gone.
+  - Solution splits text and figure 5 : 7 from 1280 px. Architecture, Technical complexity and Engineering decisions use two columns from 1024 px. Screens spans the content width, and phone screens have their description beside them.
+- Sitewide:
+  - Section numerals sit inline before the heading.
+  - Datum lines end at the content's right edge (title rules included).
+  - Sections are 80 px apart on desktop.
+  - Hero top padding is 80 px below lg, so titles clear the fixed Menu button.
+- Full-size viewer: `components/editorial/full-size.tsx`, a native modal dialog with Actual size and Close. It opens from case-study images and from the screen viewer's "Full size" button.
+- Checks:
+  - Sweep: 112 renders with 0 overflow and 0 errors.
+  - Lint, typecheck, 78/78 unit tests and the build pass.
+  - Playwright: 79 passed, 3 skipped.
+  - `npm audit`: 0 vulnerabilities.
+  - Lighthouse: home desktop 100; home mobile 81, 87 and 100 under load; case studies 93 and 100. Accessibility 100.
+- Not done:
+  - Elastic Slider has never been in the project. Adding it is the owner's call.
+  - AccessForge was not recaptured (needs its API and PostGIS).
+  - Safari and Firefox were not tested.
+
+## Visual quality audit and screenshot recapture (2026-11-27)
+
+Full record: [VISUAL_QUALITY_AUDIT.md](VISUAL_QUALITY_AUDIT.md).
+
+- Screenshots:
+  - Recaptured from the running projects: Ledger at 3× (1380 × 2340, through the game's own Retina path); Rotation Index, RiskLens and Portfolio at 2× (2880 × 1800, 2368 × 1760, 2280 × 902).
+  - Three Ledger alt texts were rewritten to match the new renders.
+  - AccessForge was not recaptured: its counts and reports need the API and PostGIS. The existing captures stay.
+  - The orphaned `risklens/var-histogram.jpg` and `risklens/drawdown.jpg` were deleted.
+- Image pipeline: `images.qualities: [75, 90]` in `next.config.ts`, `quality={90}` on project screenshots, and case-study `sizes` corrected to `min(68vw, 62rem)`.
+- Layout:
+  - Selected work panels are centred in their pinned screen, and the lead screen is flat (no 3D tilt) and larger.
+  - Tech Stack is on the main grid: the `centered` heading variant and `CENTERED_COLUMN` were removed.
+  - The footer no longer repeats the Contact email at display size.
+  - The role-title crawl's trailing empty band was cut by a quarter screen.
+  - The decrypt overlay wraps two-line labels.
+  - The screen viewer aligns to the column's left edge.
+- Checks:
+  - Lint and typecheck clean; 78/78 unit tests; build with a clean secret scan.
+  - Playwright: 77 passed, 3 skipped. The Ledger caption expectation was updated for the new caption.
+  - `npm audit`: 0 vulnerabilities.
+  - Sweep: 112 renders with 0 overflow, 0 errors and 0 upscaled images at 1×.
+- Lighthouse:
+  - Mobile 96, 97 and 92 (median 96); desktop 100 and 100.
+  - Accessibility and best practices 100, CLS 0.
+  - Mobile page weight rose from 435 to 484 KiB (quality 90 screenshots).
+- Not tested: Safari, Firefox and physical devices.
+
+## Card Swap certifications, Staggered Menu and Gradual Blur (2026-11-27)
+
+- Registry items checked (all free):
+  - `CardSwap-TS-TW` needs `@hugeicons/react` and `@hugeicons/core-free-icons`.
+  - `StaggeredMenu-TS-TW` needs `gsap`, a second animation engine beside Motion.
+  - `GradualBlur-TS-TW` has no dependencies.
+  - Gradual Blur was installed with the pinned `shadcn` 4.23.1 (byte-identical to the registry) and moved, unmodified, to `components/reactbits/gradual-blur.tsx` with the MIT + Commons Clause notice. Card Swap and Staggered Menu are site-specific versions on CSS transitions; their headers credit React Bits, and no React Bits code is used.
+  - `package.json`, `package-lock.json` and `components.json` are unchanged.
+  - `npm audit`: 0 vulnerabilities.
+- Certifications (`components/sections/certifications.tsx`, `content/certifications.ts`):
+  - The 10 owner-confirmed credentials, all issued 2026-08: IBM ×2, Cisco ×2 and Anthropic ×6, titles exactly as given; a unit test pins them.
+  - No verification links or badge images exist, so none are shown; `Certification.verifyUrl` became optional, and the https test checks it only when present.
+  - Issuer names are set in type with an issuer accent: no logos (trademarks; no authentic assets in the repo).
+  - Placed after Activity and before Contact, replacing the unused list version, so there is no duplicate section.
+  - Behaviour:
+    - An ordered list styled as a 3D stack (`--pos` depth; the front card is `data-front`), with previous and next buttons, a `01 / 10` counter, and auto-cycling every 4.5 s.
+    - Cycling pauses on hover, on focus within, when the stack is under 40% visible, and with the Pause/Play button.
+    - Only manual steps are announced through the live region.
+    - Reduced motion and no JavaScript show a plain list.
+- Staggered menu (`components/site/staggered-menu.tsx`, below lg only; the desktop sidebar is unchanged):
+  - A fixed Menu button sits at the top right, over a Gradual Blur strip.
+  - Opening: the crimson layer, then the blue one, then the graphite or page-colour panel slide in from the right 70 ms apart; large text-roll links rise in turn, numbered, with the current section's number in probe red; the email, GitHub and LinkedIn links follow. Closing runs it back.
+  - Accessibility:
+    - The panel is a dialog with `aria-expanded` on the button.
+    - Escape closes it, focus is trapped inside, and focus returns to Menu without scrolling.
+    - It closes on choosing a section (an instant jump, after the page is released), and on resize to lg.
+    - Reduced motion has no transitions.
+  - Rendered through a portal into a host placed right after the skip link: inside the page grid, the hero container's stacking context (`relative z-1`) kept the fixed bar under later sections. Tab order is Skip to content, then Menu.
+  - Without JavaScript the portal is empty and the inline section list shows at every width (`html:not([data-theme]) .rail-nav`).
+  - Bugs found in the browser and fixed:
+    - `overflow: hidden` on the root reset the scroll position to 0 in Chromium, so the section tracker marked Overview and closing lost the reader's place. The body is now fixed at its offset and restored exactly, and the tracker pauses (`data-menu-open`).
+    - A smooth `scrollIntoView` stopped 253 px short of far sections, so the jump from the menu is instant.
+    - The Menu button sat under its own blur (Gradual Blur's default `zIndex` is 1000).
+    - A top blur on the menu list blurred the first link at rest, so it was removed.
+- Gradual Blur placements, after inspecting the site:
+  - The fixed mobile Menu bar's top edge, 3.75rem.
+  - The bottom edge of the menu's scrolling list, 4rem. Strength 1.5 in both.
+  - Not used on the desktop sidebar: it is not sticky, so nothing scrolls behind it. Not used on the pinned Selected work panels, which slide over each other rather than under a fixed edge.
+  - It is `pointer-events: none` and `aria-hidden`; a check at (100, 20) under the bar hit page content, not the bar.
+- Browser checks (dev server):
+  - 1440, 1280, 768, 390 and 320 px in both themes: no horizontal overflow and no console or hydration errors. The Menu button shows below lg and the sidebar at and above it. 10 certificates render.
+  - Card Swap: seven rapid nexts land on 08 (AI Fluency for Builders). Previous announces "Certification 7 of 10: Building with the Claude API, Anthropic". Pause holds, and auto-cycling advanced 01 → 03 in 10 s with the pointer away.
+  - Reduced motion: certificate cards have no transform and full opacity, and the controls are hidden; the menu panel opens with no transition.
+  - Menu (Pixel 7):
+    - `aria-expanded` toggles; focus enters the panel; 20 Tabs stay inside; Escape returns focus to Menu and keeps the scroll position (3000 → 3000).
+    - Choosing Certifications, Tech Stack or Activity lands its heading 24 px from the top; Overview lands at 32 px. Tech Stack is then marked current.
+    - Four rapid open and close cycles end closed and hidden; resizing to 1280 closes it and releases the page.
+    - The case-study menu lists Overview and Screens.
+  - No JavaScript: the inline nav is visible and there is no Menu button.
+- Tests:
+  - New: a unit test for the certification titles, and home smoke tests for the card stack and the mobile menu.
+  - Updated for the new mobile navigation (same checks, the menu path below lg): tab order (with Certifications on desktop; Skip then Menu on mobile), label roll, section navigation with `aria-current`, and the case-study navigation.
+- Checks:
+  - Lint clean; typecheck; 78/78 unit tests; build passes with a clean secret scan.
+  - Full smoke suite: 77 passed, 3 skipped.
+  - `npm audit`: 0 vulnerabilities.
+- Lighthouse 13.6, local production build:
+  - Mobile at load average about 21: 73, 93, 90, 86, 93.
+  - Mobile at load average about 8: 93, 95, 94, 93, 95 (median 94). LCP 1.3–1.4 s, TBT 240–320 ms, CLS 0.
+  - Desktop: 100, 100.
+  - Accessibility 100, best practices 100.
+  - Against the clean baseline of 98 (taken at load about 4): JavaScript rose from 175 to 181 KiB transferred (certifications are now a client component, plus the menu and blur). Part of the gap may be real; rerun on an idle machine.
+- Not done or not applicable:
+  - Elastic Slider was never implemented in this project, so it was not reviewed.
+  - A Closer Look was removed earlier today at the owner's request.
+  - Safari, Firefox, physical devices and screen readers were not tested.
+
+## Case-study screen viewer with pixel transition (2026-11-27)
+
+- Reference: React Bits `PixelTransition-TS-TW`: free, no npm dependencies, no WebGL. It is a two-state hover swap (`firstContent` and `secondContent`), not a multi-screen viewer, so it was not installed. `components/editorial/screen-viewer.tsx` is a site-specific version of the effect, and the file header credits React Bits; no React Bits code is used. Pins are unchanged.
+- Placement (owner decision): each case study's Screens section.
+  - Ledger's 9-screen gallery is now the viewer.
+  - Projects without a gallery but with at least two real Selected work screens get one: AccessForge 3, RiskLens 3, Developer portfolio 3, Rotation Index 2.
+  - Selected work is unchanged: its panels are full-panel links with pinned stacking, so controls there would conflict. A Closer Look no longer exists.
+  - `ParallaxGallery`, `lib/gallery.ts` (`balanceColumns`) and their CSS and unit tests were removed, since nothing else used them.
+- Viewer:
+  - One screen at a time, at its own proportions inside a stage sized to the tallest screen (capped at 75svh), so switching never shifts the page and nothing is cropped.
+  - Previous and next buttons (44 × 44 px), a live `01 / 03` counter, and the screen's description as its caption.
+  - Arrow keys work while the viewer is focused; it is a `group` with `aria-roledescription="carousel"`. Only the current screen carries its alt text.
+  - Accent: `workAccents`. Nothing triggers on scroll or hover, only on a deliberate press.
+- Transition:
+  - 20 columns (rows follow the stage's ratio) of accent blocks.
+  - They cover the stage in a fixed, seeded stagger (no `Math.random`, so server and client match) over 240 ms; the screen swaps underneath; they clear in the same order over 240 ms. About 460 ms in all.
+  - Presses during a transition retarget it. A press that lands during the reveal continues to the new target, not dropped.
+  - Reduced motion swaps instantly.
+- Comparison (AccessForge, 1440 × 900):
+  - 16 columns at 200 ms phases: about 424 ms, blockier.
+  - 24 columns at 300 ms: about 710 ms, longer than the 400–650 ms brief and obscures the screen too long.
+  - 20 columns at 240 ms: about 462 ms. Chosen.
+- Browser checks:
+  - Five rapid presses from 01 land on 06 (the first build landed on 05, a reveal-phase press was dropped; fixed), and three more spaced across reveals land on 09.
+  - The viewer height holds at 731 px throughout. ArrowLeft steps back and the page stays on `/work/ledger`.
+  - AccessForge, RiskLens and portfolio show 3 screens each; Rotation Index shows 2.
+  - Reduced motion: no transition phase, and the counter advances.
+  - Pixel 7: a tap advances, buttons are 44 × 44, the stage is 629 of 839 px, with no overflow.
+  - No console or page errors.
+- Tests: `tests/portfolio.spec.ts` now drives the Ledger viewer: 9 screens, 01 → 02 → 01 → 09 by button, then 09 → 01 by ArrowRight, and the gallery caption. The `balanceColumns` unit tests were removed with the helper.
+- Checks:
+  - Lint clean; typecheck; 77/77 unit tests; build passes with a clean secret scan (100 files).
+  - The full smoke run under load (average 33–66) timed out four unrelated specs. Rerun serially, activity-states, home, lab and portfolio pass: 45 passed, 3 skipped, including the viewer test.
+- Performance: the homepage is untouched. A case study loads its viewer's screens lazily within the stage; Ledger loads the same 9 PNGs it loaded before.
+
 ## Decrypted labels (2026-11-27)
 
 - Reference: React Bits `DecryptedText-TS-TW` (free). It depends on `motion@^12`, beside the pinned `motion` 14.14.0, and is 641 lines with a Motion span per character, so it was not installed; the pins are unchanged. `components/ui/decrypted-text.tsx` is a site-specific version of the same idea, and the file header credits React Bits; no React Bits code is used.

@@ -70,6 +70,28 @@ The SEO scores come from `X-Robots-Tag: noindex`, which `next.config.ts` sends o
 - **LinkedIn:** 999, its refusal of automated requests. Not verifiable automatically.
 - **`example.com/verify`:** appears only in the development showcase.
 
+## React Bits pass (2026-11-27)
+
+| Component | How | Licence and notice |
+| --- | --- | --- |
+| Floating Lines | Registry `FloatingLines-TS-TW`, adapted | MIT + Commons Clause, `components/reactbits/LICENSE.md`, file header |
+| Split Text | CSS character rise (registry item needs gsap) | Credited in comment; no code used |
+| Chroma Grid | Registry `ChromaGrid-TS-TW`, adapted | Same licence file, header |
+| Magnet | Registry `Magnet-TS-TW`, adapted (spans) | Same licence file, header |
+| Decrypted Text | Site version (registry needs motion@^12) | Credited; no code used |
+| Pixel Transition | Site screen viewer (registry item is a two-state hover swap) | Credited; no code used |
+| Card Swap | Site version (registry needs @hugeicons) | Credited; no code used |
+| Staggered Menu | Site version (registry needs gsap) | Credited; no code used |
+| Gradual Blur | Registry `GradualBlur-TS-TW`, unmodified | Same licence file, header |
+| Elastic Slider | Not implemented in this project | — |
+
+- No new npm dependencies; `npm audit` reports 0 vulnerabilities. One animation engine (Motion, interaction only) plus CSS.
+- Final checks (2026-11-27, after Card Swap, Staggered Menu and Gradual Blur):
+  - Lint clean; typecheck; 78/78 unit tests; build passes with a clean secret scan.
+  - Full smoke suite: 77 passed, 3 skipped.
+- Lighthouse mobile median 94 (load average about 8; earlier clean baseline 98 at about 4), desktop 100; accessibility and best practices 100. Details in HANDOFF.
+- The machine ran other heavy apps throughout (load averages of 8 to over 120). Several earlier smoke runs timed out under load and passed when rerun serially.
+
 ## Blocked or not verified
 
 - Firefox: the Playwright Firefox build fails to launch here ("Could not find profile folder"), even outside the sandbox.

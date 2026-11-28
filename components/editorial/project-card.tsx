@@ -55,6 +55,7 @@ export function ProjectCard({ project, screens = [], accent, number }: Partial<W
               height={screen.height}
               alt={screen.alt}
               sizes={index === 0 && !phones ? "(min-width: 64rem) 46rem, 92vw" : "(min-width: 64rem) 22rem, 40vw"}
+              quality={90}
               className={cn("work-shot", `work-shot-${index}`)}
               style={{ "--ratio": screen.width / screen.height } as CSSProperties}
             />

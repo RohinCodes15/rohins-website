@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    // 90 for project screenshots: at the default 75, WebP smeared small interface text and chart labels.
+    qualities: [75, 90],
+  },
   // `page.dev.tsx` routes (the /showcase design QA page) exist only under `next dev`, never in a build.
   pageExtensions: isDev ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
   turbopack: {

@@ -13,7 +13,7 @@ export default function JournalIndex() {
   if (!journal.length) notFound();
   return (
     <main id="main" className="pb-section-sm lg:pb-section">
-      <Container className="gap-y-5 pt-8 lg:gap-y-6 lg:pt-24">
+      <Container className="gap-y-5 pt-20 lg:gap-y-6 lg:pt-24">
         <p className="grid-rail font-mono text-meta lg:row-start-1 lg:self-end lg:pb-6"><Link href="/">Back to home</Link></p>
         <h1 className="grid-figure hero-datum pb-5 text-h1 lg:row-start-1 lg:pb-6">Journal</h1>
         <p className="grid-main max-w-prose text-lead">Research and engineering notes, newest first.</p>
