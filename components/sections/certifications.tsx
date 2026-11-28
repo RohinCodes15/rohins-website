@@ -60,7 +60,7 @@ export function Certifications({ entries }: { entries: readonly Certification[] 
     <Container>
       <div
         ref={stage}
-        className="cert-swap grid-main"
+        className="cert-swap grid-figure"
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}

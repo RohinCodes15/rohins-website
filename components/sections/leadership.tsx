@@ -10,7 +10,7 @@ export function Leadership({ entries }: { entries: readonly LeadershipEntry[] })
         <li key={`${org}-${start}`}>
           <Container className="pb-5">
             {/* The section datum already rules the first row. */}
-            <div aria-hidden="true" className="col-span-full mb-5 h-px bg-rule in-[li:first-child]:invisible in-[li:first-child]:mb-0 lg:col-start-4" />
+            <div aria-hidden="true" className="col-span-full mb-5 h-px bg-rule in-[li:first-child]:invisible in-[li:first-child]:mb-0" />
             <h3 className="grid-main text-h3">{role}</h3>
             <p className="grid-main text-text-2">{org}</p>
             <p className="grid-main mt-1 font-mono text-meta text-text-2 tabular-nums lg:col-start-11 lg:col-span-2 lg:row-start-2 lg:mt-0 lg:self-baseline">

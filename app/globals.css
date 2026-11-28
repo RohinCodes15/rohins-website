@@ -220,7 +220,17 @@
   column-gap: var(--grid-gutter);
   padding-inline: var(--grid-margin);
   inline-size: min(100%, var(--container-page) + 2 * var(--grid-margin));
+  margin-inline: auto;
   overflow-wrap: anywhere;
+  /* Below a page's hero the rail is empty, so content spans the whole centred grid. Only a row that holds the
+     sidebar (`grid-rail`) keeps content right of it (2026-11-28; sections used to start at column 4 everywhere). */
+  --col-main: 1 / 10;
+  --col-figure: 1 / -1;
+
+  &:has(> .grid-rail) {
+    --col-main: 4 / 11;
+    --col-figure: 4 / -1;
+  }
 }
 
 @utility grid-rail {
@@ -235,7 +245,7 @@
   grid-column: 1 / -1;
 
   @variant lg {
-    grid-column: 4 / 11;
+    grid-column: var(--col-main);
   }
 }
 
@@ -251,7 +261,7 @@
   grid-column: 1 / -1;
 
   @variant lg {
-    grid-column: 4 / -1;
+    grid-column: var(--col-figure);
   }
 }
 
@@ -975,6 +985,10 @@
 .cert-stack {
   display: grid;
   gap: 1rem;
+
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .cert-card {
@@ -1039,6 +1053,9 @@
   html[data-theme] {
     .cert-stack {
       grid-template-areas: "card";
+      grid-template-columns: minmax(0, 1fr);
+      /* One card at a time: wider than this, the card is mostly empty. */
+      max-inline-size: 48rem;
       perspective: 1200px;
       padding-block-start: 3.5rem;
       padding-inline-end: clamp(2rem, 6vw, 5rem);
@@ -1068,6 +1085,10 @@
    three quarters of the viewport, and each screen shows whole inside it. A transition covers the stage with accent
    blocks in a fixed stagger, swaps the screen underneath, and clears them in the same order. */
 .screen-viewer {
+  /* As wide as the screen it shows, centred in the column, so caption and controls stay under the screen's edges
+     (2026-11-28; a landscape screen capped by the viewport height used to sit on the left with empty space beside it). */
+  inline-size: min(100%, calc(75svh * var(--ratio)));
+  margin-inline: auto;
   border-radius: 2px;
 
   &:focus-visible {
@@ -1079,7 +1100,9 @@
 @media (width >= 64rem) {
   .screen-viewer[data-portrait] {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    inline-size: auto;
+    grid-template-columns: auto minmax(0, 32rem);
+    justify-content: center;
     column-gap: 2.5rem;
     align-items: end;
 
@@ -1099,9 +1122,8 @@
 
 .screen-stage {
   position: relative;
-  inline-size: min(100%, calc(75svh * var(--ratio)));
+  inline-size: 100%;
   aspect-ratio: var(--ratio);
-  /* On the column's left edge with the caption and controls below it; centred, a phone screen floated free of them. */
 }
 
 .screen-shot {

@@ -11,6 +11,12 @@ Updated November 26, 2026, after the final visual acceptance audit. The site is 
 - `components/kokonutui/activity-terrain.tsx` came from `shadcn@latest add @kokonutui/activity-terrain`. It retains its MIT notice and stock canvas projection. The adaptation removes demo values, uses semantic theme tokens and GitHub colour levels, and adds live reduced motion, Home/End, and a renderer failure callback. `components/terrain/terrain-activation.tsx` imports it after activation, with a 26-week mobile view. The HTML date/count view remains available throughout.
 - `app/showcase/activity-fixture.tsx` provides labeled synthetic zero and nonzero fixtures. They are exclusive to the development showcase. The production smoke suite verifies that `/showcase` returns 404.
 
+## Centred grid (2026-11-28)
+
+- Changed: `app/globals.css` (`grid-page` centred; `grid-main`/`grid-figure` read `--col-main`/`--col-figure`, rail columns only in rows holding `.grid-rail`; certification list two per row, Card Swap capped at 48 rem), `components/sections/leadership.tsx`, `components/sections/certifications.tsx`, `tests/home.spec.ts` (expects equal side margins).
+- Checks: lint, typecheck, 78/78 unit, build and secret scan, Playwright 79 passed and 3 skipped (run on port 3200 because a stale server held 3100). Rendered at 390, 1024, 1440 and 1920 px: no horizontal overflow.
+- Not re-run: Lighthouse, the 112-render sweep.
+
 ## Visual pass (2026-11-25)
 
 - Hero: display token raised to `clamp(2.75rem, 0.5rem + 8vw, 8rem)`. The name sits on a full-bleed datum line (`hero-datum` in `app/globals.css`). Role line is primary text. The readout drops its duplicate rule at ≥ 1024 px.

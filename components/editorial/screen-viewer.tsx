@@ -96,9 +96,9 @@ export function ScreenViewer({ screens, label, accent }: { screens: readonly Scr
       className="screen-viewer"
       // Phone screens leave most of the column free, so their description and controls sit beside them (globals.css).
       data-portrait={ratio < 1 ? "" : undefined}
-      style={{ "--accent": accent ?? "var(--signal)", "--phase-ms": `${BLOCK_MS}ms` } as CSSProperties}
+      style={{ "--accent": accent ?? "var(--signal)", "--phase-ms": `${BLOCK_MS}ms`, "--ratio": ratio } as CSSProperties}
     >
-      <div ref={stage} className="screen-stage" style={{ "--ratio": ratio } as CSSProperties}>
+      <div ref={stage} className="screen-stage">
         {screens.map((screen, i) => (
           <Image
             key={screen.src}

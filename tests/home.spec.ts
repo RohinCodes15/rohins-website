@@ -56,8 +56,10 @@ test("the page grid reflows across the viewport range", async ({ page }, testInf
     });
     expect(layout.columns, `${width}px columns`).toBe(columns);
     expect(layout.margin, `${width}px margin`).toBeCloseTo(margin, 0);
-    expect(layout.start, `${width}px left edge`).toBe(0);
-    expect(layout.width, `${width}px content cap`).toBeCloseTo(Math.min(width, 1320 + 2 * margin), 0);
+    const cap = Math.min(width, 1320 + 2 * margin);
+    // Centred: on wide screens the space left over is split evenly on both sides.
+    expect(layout.start, `${width}px left edge`).toBeCloseTo((width - cap) / 2, 0);
+    expect(layout.width, `${width}px content cap`).toBeCloseTo(cap, 0);
     expect(layout.headingColumn, `${width}px heading placement`).toBe(columns === 12 ? "4" : "1");
     expect(layout.overflows, `${width}px horizontal overflow`).toBe(false);
   }

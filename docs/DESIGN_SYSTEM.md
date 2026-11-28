@@ -165,9 +165,9 @@ Tune the variable weights (540, 560, 420) on the real font. Change them only by 
 | --- | --- | --- | --- | --- |
 | < 640 px | 4 | 16 px | 20 px | fluid |
 | 640–1023 px | 8 | 20 px | 32 px | fluid |
-| ≥ 1024 px | 12 | 24 px | `clamp(32px, 5vw, 64px)` | max 1320 px, **left-anchored** |
+| ≥ 1024 px | 12 | 24 px | `clamp(32px, 5vw, 64px)` | max 1320 px, **centred** |
 
-At ≥ 1024 px the container is left-anchored inside the viewport, not centred. Extra width on large screens goes to the right. This is the main asymmetric move. Datum lines end at the content's right edge (2026-11-28; they used to run out to the viewport edge).
+At ≥ 1024 px the container is centred in the viewport, so extra width on large screens is split evenly (2026-11-28, at the owner's request: the left-anchored grid made the whole site lean right). Datum lines end at the content's right edge (2026-11-28; they used to run out to the viewport edge).
 
 ### 4.2 Zones (≥ 1024 px)
 
@@ -185,6 +185,7 @@ cols  1 ── 3 │ 4 ──────────────── 10 │ 1
 - **Main (cols 4–10).** All prose and headings.
 - **Margin (cols 11–12).** The readout on home, and sidenotes and metadata on case studies.
 - **Figures** span cols 4–12, wider than the text and pushing right. This keeps every figure asymmetric.
+- **Rail rows only (2026-11-28).** These zones apply to a row that holds the sidebar (a page's hero, `.grid-page:has(> .grid-rail)`). Below the hero the rail is empty, so sections span the whole grid: figures cols 1–12, main cols 1–9. Section headings, prose, figures and the hero's navigation then share one left edge and one right edge. `grid-main` and `grid-figure` read `--col-main` and `--col-figure`, which `grid-page` sets.
 - **Bleed.** Datum lines extend from col 1 to the viewport's right edge. Content never enters the bleed.
 
 ### 4.3 Responsive
